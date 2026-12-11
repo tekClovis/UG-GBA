@@ -73,6 +73,15 @@ def test_build_header_rejects_bad_fields(kwargs):
         build_header(**kwargs)
 
 
+def test_control_chars_in_text_fields_are_sanitized():
+    raw = bytearray(build_header("X"))
+    raw[0xA0:0xAC] = b"\x1b[2JEVIL\x07\xff\0\0"
+    raw[0xAC:0xB0] = b"A\x1bBE"
+    hdr = Header.from_bytes(bytes(raw))
+    assert hdr.title == ".[2JEVIL.."
+    assert hdr.game_code == "A.BE"
+
+
 def test_too_small_raises():
     with pytest.raises(HeaderError):
         Header.from_bytes(b"\0" * 10)

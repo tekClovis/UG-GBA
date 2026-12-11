@@ -90,7 +90,10 @@ def encode_branch(target: int, address: int = 0) -> int:
 
 
 def _ascii(raw: bytes) -> str:
-    return raw.split(b"\0", 1)[0].decode("ascii", errors="replace")
+    # Keep printable ASCII only so a crafted ROM cannot inject terminal escapes.
+    return "".join(
+        chr(b) if 0x20 <= b <= 0x7E else "." for b in raw.split(b"\0", 1)[0]
+    )
 
 
 def _valid(ok: bool) -> str:
